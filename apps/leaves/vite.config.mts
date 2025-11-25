@@ -1,6 +1,9 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from 'tailwindcss';
+import autoprefixer from 'autoprefixer';
+import { join } from 'path';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
@@ -14,6 +17,16 @@ export default defineConfig(() => ({
     host: 'localhost',
   },
   plugins: [react()],
+  css: {
+    postcss: {
+      plugins: [
+        tailwindcss({
+          config: join(import.meta.dirname, '../../tailwind.config.js'),
+        }),
+        autoprefixer(),
+      ],
+    },
+  },
   // Uncomment this if you are using workers.
   // worker: {
   //  plugins: [],
