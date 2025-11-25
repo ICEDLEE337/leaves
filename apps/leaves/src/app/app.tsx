@@ -528,12 +528,23 @@ export default function App() {
     }
   };
 
+  const handleRetryQuiz = () => {
+    const currentModule = LESSONS[currentModuleIndex];
+    if (!currentModule.quiz) return;
+
+    // Reset explanations for this module to unlock the quiz
+    const newExplanations = { ...showExplanation };
+    currentModule.quiz.forEach(q => delete newExplanations[q.id]);
+    setShowExplanation(newExplanations);
+  };
+
   // --- RENDER HELPERS ---
 
   const currentModule = LESSONS[currentModuleIndex];
   const isComplete = userProgress.completedModules.includes(currentModule.id);
   const currentScore = userProgress.quizScores[currentModule.id];
   const hasQuiz = currentModule.quiz && currentModule.quiz.length > 0;
+  const isQuizSubmitted = hasQuiz && !!showExplanation[currentModule.quiz![0].id];
 
   return (
     <div className="flex flex-col h-screen bg-slate-50 font-sans text-slate-900">
@@ -689,7 +700,14 @@ export default function App() {
                 </div>
 
                 <div className="p-6 bg-slate-800 border-t border-slate-700 flex justify-end">
-                  {!isComplete || currentScore! < 70 ? (
+                  {isQuizSubmitted && (!isComplete || (currentScore !== undefined && currentScore < 70)) ? (
+                    <button
+                      onClick={handleRetryQuiz}
+                      className="bg-yellow-600 hover:bg-yellow-500 text-white px-6 py-2 rounded-lg font-bold transition-colors shadow-lg shadow-yellow-900/20"
+                    >
+                      Try Again
+                    </button>
+                  ) : !isQuizSubmitted ? (
                     <button
                       onClick={handleSubmitQuiz}
                       className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg font-bold transition-colors shadow-lg shadow-blue-900/20"
